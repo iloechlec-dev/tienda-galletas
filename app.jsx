@@ -121,33 +121,6 @@ const COOKIES = [
   }
 ];
 
-const BEVERAGES = [
-  {
-    id: "bev-electric-storm",
-    name: "Electric Storm",
-    category: "bebidas",
-    price: 8.50,
-    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuD3oqd_wS2zabw3xNU2b1IKxwNy5EKDRfs3tiqPS9eKEekYSx9qVFLydKZmZG8Yoq4DaVeN07c1XeV8TOEyciAJjzZlF29RcNVyECy2OqSVNpK2QJffQbKEer59nUsLH9GQJIftnQmvzuWljnEYQR7Tlu-EdqEccrSNHZVQmY9BOIvhwuMOet-8_ELD15jiwXoncS5UjRa8Hv2YmNhje0lsSI2OdNkgz-eEQmNrLuk",
-    description: "Sprite® + Frambuesa Azul artesanal + Crema de Coco espesa batida."
-  },
-  {
-    id: "bev-cherry-bombshell",
-    name: "Cherry Bombshell",
-    category: "bebidas",
-    price: 8.50,
-    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuC4v0-yKUXY1KCJj-Gboln0uZ9Pom1UV-4wydigzlTNaHPcqGZU8KLFtQnevoiA8b7RvvBs0umpZdZF5A3mUvpFQ-tfHuO8Pjy3Gms6IiyOa_WmIGsdYLwHXmZevN7D9Pj6Q6BJKfqCTR2VaiUIQwe-nwbmun9m1_CWZpI8CBwmx7Yt2PAcax057lP7oDTEjaG1NdfEVHfmI8qImyW0hjZfveqZJaxThS-F6jKx8_M",
-    description: "Dr Pepper® + Jarabe de Cereza Silvestre + Crema de Coco + Gajos de Lima."
-  },
-  {
-    id: "bev-nilla-bean",
-    name: "Nilla Bean Cream",
-    category: "bebidas",
-    price: 8.50,
-    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCZukfjOJVayfUa9lImfg0TgudI5UzWXpwltIZyXbU9PBe-tqNhEobovUmUi6RsInGNfyl8TAF7AuAhU_aQySnwUYVMNDFbBGnlpXyHI_Sbal7GTReKGQ_d0PQltLL5K2RBA3yP8N0k4wxfkBz7uo83dPhImlE-dVWGFMTYBbpYddFXEXdiJIfocEnvhuuTDdQt6ie_37wgVjJadpBJOeuMPz8TaATMoD4whXr-aqY",
-    description: "Coca-Cola Zero® + Vainilla Natural de Madagascar + Nata Batida Espesa."
-  }
-];
-
 const DISTRICTS = [
   { id: "trujillo-centro", name: "Trujillo Centro", fee: 6.00 },
   { id: "california", name: "Víctor Larco / California", fee: 6.00 },
@@ -1650,11 +1623,8 @@ function MenuSemanal({ onNavigate }) {
     if (activeFilter === 'all') return true;
     if (activeFilter === 'clasicas') return cookie.category === 'clasicas';
     if (activeFilter === 'especiales') return cookie.category === 'especiales';
-    return false;
+    return true;
   });
-
-  const showBeverages = activeFilter === 'all' || activeFilter === 'bebidas';
-  const showCookies = activeFilter !== 'bebidas';
 
   return (
     <div className="flex flex-col w-full">
@@ -1732,135 +1702,71 @@ function MenuSemanal({ onNavigate }) {
           >
             Galletas Especiales (S/. 6.00)
           </button>
-          <button
-            onClick={() => setActiveFilter('bebidas')}
-            className={`px-6 py-3 rounded-full font-label-lg text-sm sm:text-base transition-all font-bold ${
-              activeFilter === 'bebidas'
-                ? 'bg-primary-container text-on-primary shadow-sm scale-[1.02]'
-                : 'bg-surface-container-low text-on-surface hover:bg-surface-container-high'
-            }`}
-          >
-            Bebidas y Dirty Sodas
-          </button>
         </div>
       </section>
 
-      {showCookies && (
-        <section className="max-w-7xl mx-auto px-6 lg:px-12 py-6 w-full">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {filteredCookies.map((cookie) => (
-              <div
-                key={cookie.id}
-                className="group bg-surface-container-lowest rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between border border-surface-container"
-              >
-                <div className="flex flex-col">
-                  <div
-                    onClick={() => setSelectedCookieForModal(cookie)}
-                    className="relative w-full h-64 rounded-xl overflow-hidden bg-surface-container mb-5 cursor-pointer"
-                  >
-                    <img
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      src={cookie.image}
-                      alt={cookie.name}
-                    />
-                    <div className="absolute top-3 left-3 bg-surface-container-lowest/90 backdrop-blur-md px-3.5 py-1.5 rounded-full font-label-md text-primary text-xs shadow-sm font-bold">
-                      {cookie.tag}
-                    </div>
-                    <div className="absolute top-3 right-3 bg-primary-container text-on-primary px-3.5 py-1.5 rounded-full font-label-lg text-sm shadow-sm font-bold">
-                      S/. {cookie.price.toFixed(2)}
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between mb-2">
-                    <h3 
-                      onClick={() => setSelectedCookieForModal(cookie)}
-                      className="font-headline-lg text-2xl text-on-surface tracking-tight font-bold hover:text-primary transition-colors cursor-pointer"
-                    >
-                      {cookie.name}
-                    </h3>
-                    <span className="material-symbols-outlined text-surface-tint text-2xl">
-                      {cookie.icon}
-                    </span>
-                  </div>
-
-                  <p className="font-body-lg text-sm sm:text-base text-on-surface-variant line-clamp-3 mb-6 leading-relaxed">
-                    {cookie.description}
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-2 pt-2 border-t border-surface-container/50">
-                  <button
-                    onClick={() => addIndividualItem(cookie, 1)}
-                    className="flex-1 py-3.5 px-5 rounded-full bg-primary-container text-on-primary font-label-lg text-sm sm:text-base hover:scale-[1.02] active:scale-[0.98] transition-transform flex items-center justify-center gap-2 shadow-sm font-bold"
-                  >
-                    <span className="material-symbols-outlined text-xl">add</span>
-                    <span>Añadir al Pedido</span>
-                  </button>
-                  <button
-                    onClick={() => setSelectedCookieForModal(cookie)}
-                    className="w-12 h-12 rounded-full bg-surface-container-high text-on-surface flex items-center justify-center hover:bg-surface-variant transition-colors"
-                    title="Ver Detalles"
-                  >
-                    <span className="material-symbols-outlined text-xl">info</span>
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {showBeverages && (
-        <section className="max-w-7xl mx-auto px-6 lg:px-12 py-10 w-full">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
-            <div>
-              <span className="font-label-sm text-surface-tint uppercase tracking-widest text-xs font-bold">
-                Bebidas & Mixers
-              </span>
-              <h2 className="font-headline-lg text-2xl sm:text-3xl text-primary font-extrabold mt-1">
-                Bebidas y Refrescos Sucios (Dirty Sodas)
-              </h2>
-            </div>
-            <p className="font-body-md text-sm text-on-surface-variant max-w-md">
-              Inspiradas en las recetas virales con cremas de coco batida, jarabes artesanales y toques cítricos refrescantes.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {BEVERAGES.map((bev) => (
-              <div
-                key={bev.id}
-                className="bg-surface-container-lowest p-5 rounded-2xl shadow-sm flex flex-col justify-between border border-surface-container hover:shadow-md transition-shadow"
-              >
-                <div>
-                  <div className="relative w-full h-48 rounded-xl overflow-hidden bg-surface-container-low mb-4">
-                    <img className="w-full h-full object-cover" src={bev.image} alt={bev.name} />
-                    <span className="absolute top-2 right-2 bg-primary-container text-on-primary px-3 py-1 rounded-full font-label-sm text-xs font-bold shadow-sm">
-                      S/. {bev.price.toFixed(2)}
-                    </span>
-                  </div>
-                  <div>
-                    <h4 className="font-headline-sm text-lg text-on-surface mb-1 font-bold">
-                      {bev.name}
-                    </h4>
-                    <p className="font-body-sm text-sm text-on-surface-variant mb-4 leading-relaxed">
-                      {bev.description}
-                    </p>
-                  </div>
-                </div>
-
-                <button
-                  onClick={() => addIndividualItem(bev, 1)}
-                  className="w-full py-2.5 rounded-full bg-surface-container-high text-on-surface font-label-md text-sm hover:bg-primary-container hover:text-on-primary transition-colors font-bold flex items-center justify-center gap-1.5"
+      <section className="max-w-7xl mx-auto px-6 lg:px-12 py-6 w-full">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {filteredCookies.map((cookie) => (
+            <div
+              key={cookie.id}
+              className="group bg-surface-container-lowest rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between border border-surface-container"
+            >
+              <div className="flex flex-col">
+                <div
+                  onClick={() => setSelectedCookieForModal(cookie)}
+                  className="relative w-full h-64 rounded-xl overflow-hidden bg-surface-container mb-5 cursor-pointer"
                 >
-                  <span className="material-symbols-outlined text-base">add</span>
+                  <img
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    src={cookie.image}
+                    alt={cookie.name}
+                  />
+                  <div className="absolute top-3 left-3 bg-surface-container-lowest/90 backdrop-blur-md px-3.5 py-1.5 rounded-full font-label-md text-primary text-xs shadow-sm font-bold">
+                    {cookie.tag}
+                  </div>
+                  <div className="absolute top-3 right-3 bg-primary-container text-on-primary px-3.5 py-1.5 rounded-full font-label-lg text-sm shadow-sm font-bold">
+                    S/. {cookie.price.toFixed(2)}
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between mb-2">
+                  <h3 
+                    onClick={() => setSelectedCookieForModal(cookie)}
+                    className="font-headline-lg text-2xl text-on-surface tracking-tight font-bold hover:text-primary transition-colors cursor-pointer"
+                  >
+                    {cookie.name}
+                  </h3>
+                  <span className="material-symbols-outlined text-surface-tint text-2xl">
+                    {cookie.icon}
+                  </span>
+                </div>
+
+                <p className="font-body-lg text-sm sm:text-base text-on-surface-variant line-clamp-3 mb-6 leading-relaxed">
+                  {cookie.description}
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2 pt-2 border-t border-surface-container/50">
+                <button
+                  onClick={() => addIndividualItem(cookie, 1)}
+                  className="flex-1 py-3.5 px-5 rounded-full bg-primary-container text-on-primary font-label-lg text-sm sm:text-base hover:scale-[1.02] active:scale-[0.98] transition-transform flex items-center justify-center gap-2 shadow-sm font-bold"
+                >
+                  <span className="material-symbols-outlined text-xl">add</span>
                   <span>Añadir al Pedido</span>
                 </button>
+                <button
+                  onClick={() => setSelectedCookieForModal(cookie)}
+                  className="w-12 h-12 rounded-full bg-surface-container-high text-on-surface flex items-center justify-center hover:bg-surface-variant transition-colors"
+                  title="Ver Detalles"
+                >
+                  <span className="material-symbols-outlined text-xl">info</span>
+                </button>
               </div>
-            ))}
-          </div>
-        </section>
-      )}
+            </div>
+          ))}
+        </div>
+      </section>
 
       <section className="w-full bg-surface py-12 px-6 lg:px-12">
         <div className="max-w-7xl mx-auto bg-gradient-to-r from-secondary-container/80 to-surface-container-high rounded-3xl p-8 sm:p-12 flex flex-col md:flex-row items-center justify-between gap-6">
