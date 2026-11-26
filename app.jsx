@@ -1,6 +1,37 @@
 const { useState, useEffect, useContext, createContext } = React;
 
 // ==========================================
+// TIME HELPERS (NEXT SUNDAY 12:00 AM / 00:00)
+// ==========================================
+function getTimeUntilNextSundayMidnight() {
+  const now = new Date();
+  const currentDay = now.getDay(); // 0 = Domingo, 4 = Jueves
+  const daysUntilSunday = (7 - currentDay) % 7;
+
+  const nextSundayMidnight = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() + daysUntilSunday,
+    0,
+    0,
+    0,
+    0
+  );
+
+  if (nextSundayMidnight <= now) {
+    nextSundayMidnight.setDate(nextSundayMidnight.getDate() + 7);
+  }
+
+  const diffMs = Math.max(0, nextSundayMidnight - now);
+  const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+  const hours = Math.floor((diffMs / (1000 * 60 * 60)) % 24);
+  const mins = Math.floor((diffMs / (1000 * 60)) % 60);
+  const secs = Math.floor((diffMs / 1000) % 60);
+
+  return { days, hours, mins, secs };
+}
+
+// ==========================================
 // DATA DEFINITIONS
 // ==========================================
 const COOKIES = [
@@ -801,8 +832,8 @@ function Navbar({ currentPath, onNavigate }) {
             <div className="relative">
               <img
                 alt="Let's Cookies Logo"
-                className="w-9 h-9 sm:w-10 sm:h-10 rounded-full object-cover border-2 border-primary-container shadow-sm group-hover:scale-105 transition-transform"
-                src="https://lh3.googleusercontent.com/aida/ALJJyrC9ZDmlSOu-ku5q6tBeBbU5nLeHHtU_qGRGjyU-Vu-NDcqrA54mwdvsb8ZhFz6hhbwSjtek9TbE5oRhfkvNRyGPGJ_axg6Vos0nBZASsp6P5rId88HVTV-tAtRrJw4wmtfW76u2im0TLrZDnBqvp3a10_vIKUYriwfGQvfirq7Xz1MXrIWaWpC0fJuqGJAGwnn9ukMaYKisbwL1NpS544YlQuHkOzE5jycCPty7x6gXKDi2pUGCxZ6sAMc"
+                className="w-10 h-10 sm:w-11 sm:h-11 rounded-full object-cover border-2 border-primary-container shadow-sm group-hover:scale-105 transition-transform"
+                src="/logo-lets-cookies.jpg"
               />
             </div>
             <div className="flex flex-col">
@@ -1060,18 +1091,13 @@ function Footer({ onNavigate }) {
 // ==========================================
 function Inicio({ onNavigate }) {
   const { addIndividualItem, setSelectedCookieForModal, setIsRewardsModalOpen } = useCart();
-  const [timeLeft, setTimeLeft] = useState({ days: 4, hours: 11, mins: 28, secs: 45 });
+  const [timeLeft, setTimeLeft] = useState(() => getTimeUntilNextSundayMidnight());
   const [openFaq, setOpenFaq] = useState(null);
 
   useEffect(() => {
+    setTimeLeft(getTimeUntilNextSundayMidnight());
     const timer = setInterval(() => {
-      setTimeLeft(prev => {
-        if (prev.secs > 0) return { ...prev, secs: prev.secs - 1 };
-        if (prev.mins > 0) return { ...prev, mins: prev.mins - 1, secs: 59 };
-        if (prev.hours > 0) return { ...prev, hours: prev.hours - 1, mins: 59, secs: 59 };
-        if (prev.days > 0) return { ...prev, days: prev.days - 1, hours: 23, mins: 59, secs: 59 };
-        return prev;
-      });
+      setTimeLeft(getTimeUntilNextSundayMidnight());
     }, 1000);
     return () => clearInterval(timer);
   }, []);
@@ -1203,7 +1229,7 @@ function Inicio({ onNavigate }) {
               Los Sabores de Esta Semana
             </h2>
             <p className="font-body-sm text-sm text-on-surface-variant">
-              Cada lunes renovamos la vitrina en Trujillo. ¡Pruébalos antes de que se agoten los lotes!
+              Cada lunes renovamos la vitrina en Trujillo y el contador se reinicia el domingo a las 12:00 a.m.
             </p>
           </div>
 
@@ -1610,17 +1636,12 @@ function MenuSemanal({ onNavigate }) {
   const { addIndividualItem, setSelectedCookieForModal } = useCart();
   const [activeFilter, setActiveFilter] = useState('all');
 
-  const [timer, setTimer] = useState({ days: 4, hours: 11, mins: 3, secs: 50 });
+  const [timer, setTimer] = useState(() => getTimeUntilNextSundayMidnight());
 
   useEffect(() => {
+    setTimer(getTimeUntilNextSundayMidnight());
     const interval = setInterval(() => {
-      setTimer(prev => {
-        if (prev.secs > 0) return { ...prev, secs: prev.secs - 1 };
-        if (prev.mins > 0) return { ...prev, mins: prev.mins - 1, secs: 59 };
-        if (prev.hours > 0) return { ...prev, hours: prev.hours - 1, mins: 59, secs: 59 };
-        if (prev.days > 0) return { ...prev, days: prev.days - 1, hours: 23, mins: 59, secs: 59 };
-        return prev;
-      });
+      setTimer(getTimeUntilNextSundayMidnight());
     }, 1000);
     return () => clearInterval(interval);
   }, []);
@@ -1642,7 +1663,7 @@ function MenuSemanal({ onNavigate }) {
           <span className="material-symbols-outlined text-base" style={{ fontVariationSettings: '"FILL' }}>
             calendar_today
           </span>
-          <span>Semana del 16 al 22 de Noviembre</span>
+          <span>Menú Semanal Activo • Reinicio Domingo 12:00 a.m.</span>
         </div>
 
         <h1 className="font-headline-xl text-3xl sm:text-5xl text-primary tracking-tight max-w-3xl mb-4 font-extrabold">
@@ -1655,7 +1676,7 @@ function MenuSemanal({ onNavigate }) {
         <div className="bg-surface-container-low px-6 py-4 rounded-2xl shadow-sm flex flex-col md:flex-row items-center gap-4 border border-surface-container">
           <div className="flex items-center gap-2 font-label-lg text-primary text-sm sm:text-base font-bold">
             <span className="material-symbols-outlined text-2xl text-primary animate-pulse">timer</span>
-            <span>El menú de la semana cambia en:</span>
+            <span>Se reinicia el domingo a las 12:00 a.m. en:</span>
           </div>
           <div className="flex items-center gap-2 font-headline-md text-primary tracking-tight">
             <div className="flex flex-col items-center bg-surface-container-lowest px-3.5 py-2 rounded-xl shadow-sm min-w-[58px]">
@@ -2499,7 +2520,6 @@ function FinalizarPedido({ onNavigate }) {
       return;
     }
 
-    // Método de pago descriptivo
     let paymentLabel = 'Yape';
     if (paymentMethod === 'yape') paymentLabel = 'Yape';
     else if (paymentMethod === 'plin') paymentLabel = 'Plin';
@@ -2507,7 +2527,6 @@ function FinalizarPedido({ onNavigate }) {
     else if (paymentMethod === 'card') paymentLabel = 'Tarjeta Débito/Crédito';
     else if (paymentMethod === 'whatsapp') paymentLabel = 'Coordinar por WhatsApp';
 
-    // Construcción del mensaje ordenado, claro y con emojis
     let msg = `🍪 *Nuevo Pedido - Let's Cookies*\n`;
     msg += `━━━━━━━━━━━━━━━━━━━━\n\n`;
 
@@ -2529,7 +2548,7 @@ function FinalizarPedido({ onNavigate }) {
     msg += `📅 *Día y Turno:* ${date} | ${timeSlot}\n\n`;
 
     msg += `📦 *Detalle del Pedido:*\n`;
-    cart.forEach((item, index) => {
+    cart.forEach((item) => {
       msg += `• *${item.name}* (x${item.quantity}) — S/ ${(item.price * item.quantity).toFixed(2)}\n`;
       if (item.flavors && item.flavors.length > 0) {
         item.flavors.forEach(f => {
@@ -2565,14 +2584,11 @@ function FinalizarPedido({ onNavigate }) {
     msg += `━━━━━━━━━━━━━━━━━━━━\n`;
     msg += `✨ *¡Muchas gracias! Quedo a la espera de la confirmación para el horneo.* 🥐🍪`;
 
-    // Codificación segura y completa con encodeURIComponent
     const encoded = encodeURIComponent(msg);
     const whatsappUrl = `https://wa.me/51948268608?text=${encoded}`;
 
-    // Efecto visual festivo
     triggerConfetti();
 
-    // Guardar resumen para modal en pantalla
     const orderNum = `LC-${Math.floor(1000 + Math.random() * 9000)}`;
     setConfirmedOrderData({
       orderNumber: orderNum,
@@ -2596,10 +2612,7 @@ function FinalizarPedido({ onNavigate }) {
     });
     setOrderConfirmed(true);
 
-    // Apertura automática de WhatsApp
     window.open(whatsappUrl, '_blank');
-
-    // Limpiar carrito después de redirigir
     clearCart();
   };
 
@@ -3549,7 +3562,6 @@ function FinalizarPedido({ onNavigate }) {
                   </div>
                 </div>
 
-                {/* Info de Recojo en Taller si aplica */}
                 {fulfillment === 'pickup' && (
                   <div className="mt-3 p-3 bg-secondary-container/40 rounded-xl border border-secondary-container/60 flex items-center gap-2.5 text-xs text-on-surface">
                     <span className="material-symbols-outlined text-primary text-lg shrink-0">storefront</span>
@@ -3560,7 +3572,6 @@ function FinalizarPedido({ onNavigate }) {
                   </div>
                 )}
 
-                {/* Info de Yape en resumen si está seleccionado */}
                 {paymentMethod === 'yape' && (
                   <div className="mt-3 p-3 bg-[#742384]/5 rounded-2xl border border-[#742384]/20 flex items-center gap-3">
                     <div
@@ -3707,7 +3718,6 @@ function FinalizarPedido({ onNavigate }) {
                 <span className="uppercase font-semibold">{confirmedOrderData.paymentMethod}</span>
               </div>
 
-              {/* Bloque especial de Yape con QR y datos de Andrea Leticia */}
               {(confirmedOrderData.paymentMethod || '').toLowerCase().includes('yape') && (
                 <div className="mt-2 pt-2 border-t border-surface-container flex items-center gap-3 bg-[#742384]/10 p-3 rounded-xl border border-[#742384]/20">
                   <div
@@ -3776,7 +3786,6 @@ function FinalizarPedido({ onNavigate }) {
         </div>
       )}
 
-      {/* Modal QR Ampliado para escanear fácilmente */}
       {isQrModalOpen && (
         <div
           className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in"
